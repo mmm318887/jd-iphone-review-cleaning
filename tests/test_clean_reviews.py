@@ -20,8 +20,8 @@ class CleanReviewsTests(unittest.TestCase):
         cls.clean, cls.rejected, cls.summary = clean_reviews(cls.raw)
 
     def test_sample_counts_and_reject_reasons(self) -> None:
-        self.assertEqual(len(self.raw), 27)
-        self.assertEqual(self.summary["accepted_rows"], 20)
+        self.assertEqual(len(self.raw), 22)
+        self.assertEqual(self.summary["accepted_rows"], 15)
         self.assertEqual(self.summary["rejected_rows"], 7)
         self.assertEqual(
             self.summary["reject_reasons"],
@@ -35,11 +35,11 @@ class CleanReviewsTests(unittest.TestCase):
         )
 
     def test_clean_output_quality_checks(self) -> None:
-        self.assertEqual(len(self.clean), 20)
+        self.assertEqual(len(self.clean), 15)
         self.assertEqual(
             self.summary["quality_checks"],
             {
-                "unique_comment_ids": 20,
+                "unique_comment_ids": 15,
                 "empty_comment_content": 0,
                 "normalized_text_duplicates": 0,
                 "missing_star_rows": 1,
@@ -50,18 +50,18 @@ class CleanReviewsTests(unittest.TestCase):
     def test_distributions_keep_unknown_stars_and_provenance(self) -> None:
         self.assertEqual(
             self.summary["star_distribution"],
-            {"1": 2, "2": 2, "3": 3, "4": 4, "5": 8},
+            {"1": 1, "2": 1, "3": 2, "4": 3, "5": 7},
         )
         self.assertEqual(
             self.summary["polarity_distribution"],
-            {"中评": 3, "好评": 12, "差评": 4, "未标": 1},
+            {"中评": 2, "好评": 10, "差评": 2, "未标": 1},
         )
         self.assertEqual(
             self.summary["provenance_distribution"],
-            {"同义改写": 2, "文档并入": 2, "程序合成": 5, "线上原始": 11},
+            {"同义改写": 2, "文档并入": 2, "线上原始": 11},
         )
         self.assertEqual(self.summary["real_online_rows"], 11)
-        self.assertEqual(self.summary["other_or_augmented_rows"], 9)
+        self.assertEqual(self.summary["other_provenance_rows"], 4)
 
     def test_known_rejected_examples(self) -> None:
         by_id = {str(row["评论ID"]): row for _, row in self.rejected.iterrows()}
@@ -74,7 +74,7 @@ class CleanReviewsTests(unittest.TestCase):
     def test_second_pass_is_stable(self) -> None:
         clean_again, rejected_again, _ = clean_reviews(self.clean.copy())
         self.assertEqual(len(rejected_again), 0)
-        self.assertEqual(len(clean_again), 20)
+        self.assertEqual(len(clean_again), 15)
         self.assertEqual(clean_again["评论ID"].tolist(), self.clean["评论ID"].tolist())
 
     def test_missing_column_is_explicit(self) -> None:
