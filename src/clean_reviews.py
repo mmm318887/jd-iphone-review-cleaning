@@ -2,8 +2,8 @@
 """Clean and audit a JD iPhone review export.
 
 The script is intentionally self-contained and only needs pandas. It keeps
-provenance labels explicit so that synthetic or paraphrased rows are never
-silently treated as independent, real user reviews.
+provenance labels explicit so that paraphrased or merged-source rows are never
+silently treated as independent online reviews.
 """
 
 from __future__ import annotations
@@ -178,7 +178,7 @@ def clean_reviews(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict
             str(k): int(v) for k, v in clean["数据性质"].value_counts().sort_index().items()
         },
         "real_online_rows": online,
-        "other_or_augmented_rows": int(len(clean) - online),
+        "other_provenance_rows": int(len(clean) - online),
         "date_range": {
             "min": stamps.min().isoformat(sep=" ") if not stamps.empty else None,
             "max": stamps.max().isoformat(sep=" ") if not stamps.empty else None,
